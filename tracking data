@@ -119,32 +119,38 @@
 
 <!-- YEH NAYA JAVASCRIPT CODE YAHAN PASTE KAREN -->
 <script>
-// YAHAN APNA API KEY DAALEIN
-const API_KEY = "$2a$10$ncwlOAJSNKyIiJYxEfZ.Q.ihK1ee0xjCkTLYVD5k.tl7pkWsEPcDG";
+<script>
+// YAHAN APNI API KEYS DAALEN
+const MASTER_KEY = "$2a$10$v2ieVkX0HWUuu1hbo84lHOWNKccKiH/B6a9YIWFceBP5abVn34jRO";
+const ACCESS_KEY = "$2a$10$ncwlOAJSNKyIiJYxEfZ.Q.ihK1ee0xjCkTLYVD5k.tl7pkWsEPcDG";
 const BIN_ID = "69089789ae596e708f41857b";
 
 async function loadTrackingData() {
     try {
         const response = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
             headers: {
-                'X-Master-Key': API_KEY
+                'X-Master-Key': MASTER_KEY,
+                'X-Access-Key': ACCESS_KEY
             }
         });
         
-        const data = await response.json();
-        console.log("Tracking Data Loaded:", data);
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
         
-        // Data ko page par display karen
+        const data = await response.json();
+        console.log("✅ Data loaded successfully:", data);
+        
+        // Data display karen
         displayTrackingData(data.record);
         
     } catch (error) {
-        console.error("Error loading data:", error);
-        document.getElementById('tracking-data').innerHTML = '<p>Error loading tracking information</p>';
+        console.error("❌ Error loading data:", error);
+        document.body.innerHTML += '<div style="color:red; padding:20px;">Error: ' + error.message + '</div>';
     }
 }
 
 function displayTrackingData(tracking) {
-    // Yahan aap tracking data ko page par show kar sakte hain
     const html = `
         <div class="order-id">Tracking #${tracking.tracking_number}</div>
         <div class="placed">Shipped ${tracking.shipped_date} • <strong>${tracking.service_type}</strong></div>
@@ -159,14 +165,27 @@ function displayTrackingData(tracking) {
                 Estimated arrival: <strong>${tracking.expected_delivery}</strong>
             </div>
         </div>
+
+        <div class="section">
+            <div class="label">Shipment Route</div>
+            <div class="value">
+                ${tracking.origin} → ${tracking.destination}<br>
+                Weight: ${tracking.weight} • Dimensions: ${tracking.dimensions}
+            </div>
+        </div>
     `;
     
-    // Left section ko update karen
-    document.querySelector('.left').innerHTML = html + document.querySelector('.left').innerHTML;
+    // Left section update karen
+    const leftSection = document.querySelector('.left');
+    if (leftSection) {
+        leftSection.innerHTML = html;
+    }
 }
 
-// Page load hone par data fetch karen
-loadTrackingData();
+// Page load par data fetch karen
+document.addEventListener('DOMContentLoaded', function() {
+    loadTrackingData();
+});
 </script>
 
 </body>
